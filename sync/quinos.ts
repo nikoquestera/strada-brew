@@ -22,6 +22,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createQuinosSession, type QuinosCredentials } from '../src/lib/finance/quinos'
+import { rebuildDaily } from './lib/daily'
 
 loadEnv({ path: '.env.local' })
 
@@ -334,6 +335,7 @@ async function main() {
         console.log(`${store} ${date}: ${day.bills.length} bills, net ${fmtRp(day.parsedNet)} (Quinos ${fmtRp(day.sourceNet)})`)
       }
 
+      if (db) await rebuildDaily(db, from, to)
       const mismatch = Math.abs(srcTotal - parsedTotal) > 1
       if (db && runId !== null) {
         await db.from('sync_runs').update({

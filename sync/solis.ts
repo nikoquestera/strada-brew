@@ -22,6 +22,7 @@ import { config as loadEnv } from 'dotenv'
 import * as cheerio from 'cheerio'
 import { createHash } from 'crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { rebuildDaily } from './lib/daily'
 
 loadEnv({ path: '.env.local', quiet: true })
 
@@ -352,6 +353,7 @@ async function main() {
       console.log(`SEMARANG ${d}: net ${fmtRp(ms.rec.parsedTotal)} (Solis ${fmtRp(ms.rec.sourceTotal)}), ${ms.menu.length} items`)
     }
 
+    if (db) await rebuildDaily(db, from, to)
     if (mismatches.length) console.warn(`⚠ reconciliation mismatches:\n  ${mismatches.join('\n  ')}`)
     else console.log('✓ all report totals reconcile')
     if (db && runId !== null) {

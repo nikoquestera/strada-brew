@@ -22,3 +22,18 @@
   Footer `Amount` is Rp 328.000 lower than the sum of distinct bill amounts for 1–7 Nov 2026 — unexplained, not used.
 - pos_bills.net is null for Solis (no per-bill net in the reports).
 - Dev dependency added: cheerio.
+
+## Step 4 · Views, anomaly job, review queue, daily brief (applied 2026-12-01)
+- Migrations 06–08: `ceo_bill_facts`, `ceo_sales_daily`, `ceo_cashier_daily`, `ceo_menu_daily`, `review_queue_all`
+  (CEO queue + finance `abnormal_transactions`, read-only union — finance table untouched), `ceo_detect_anomalies()`,
+  daily summary tables `ceo_store_day` / `ceo_cashier_day` rebuilt per range by `ceo_rebuild_daily()`
+  (full-history views timed out over the API; materialized views can't refresh a range).
+- Rules live: V1 V2 V3 D1 R1 B1 B2 S1 S2 M1 X1. Not yet: V4, D2 (no line-void / open-price data), F1 (step 6), Q1/N1 (step 9).
+- Seeded test `supabase/tests/ceo_anomalies_seeded_test.sql`: runs in one transaction that always rolls back.
+  Every rule fires as expected on run 1; run 2 inserts 0.
+- Real data, Oct 2026 (BSD + SEMARANG): run 1 → 153 items, run 2 → 0. Noise floors added: B1 ≥ 6 h open (21% of BSD bills
+  are open ≥ 2 h — normal dine-in), B2 ≥ 10 pts above outlet mean.
+- Jobs: `sync/anomalies.ts` (7-day chunks), `sync/rebuild-daily.ts`, `sync/daily-brief.ts` (preview by default; `--send`
+  needs RESEND_API_KEY + CEO_BRIEF_TO). Quinos/Solis syncs now rebuild the daily tables for the range they pulled.
+- Open: D1 fires on `DISC 30% STAFF` (83× in Oct at BSD) — needs the discount cap + allowed-code list (spec §10 Q4/Q7).
+  S1 is closed-days only; intraday pace check comes with the Hari Ini page.
