@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import * as cheerio from 'cheerio'
 import { createClient } from '@supabase/supabase-js'
 import { classifyMention } from './lib/classify'
+import { createCustomerTask } from './lib/customerTasks'
 
 loadEnv({ path: '.env.local', quiet: true })
 
@@ -81,6 +82,13 @@ async function main() {
     if (c?.relevant) relevant++
     if (c?.relevant && (c.needs_response || c.sentiment <= -0.3)) {
       flagged++
+      try {
+        await createCustomerTask(db, {
+          source: 'mention', sourceId: ins.id, storeCode: row.store_code, high: c.needs_response,
+          title: `Tanggapi mention: ${i.title ?? i.publisher ?? 'tanpa judul'}`,
+          detail: `${i.publisher ?? ''} · ${(i.published_at ?? '').slice(0, 10)}\n${c.summary}\n${i.url}`,
+        })
+      } catch (e) { errors.push(`task: ${e instanceof Error ? e.message : e}`) }
       await db.from('review_queue').upsert({
         rule_code: 'MN1', severity: 'med', store_code: row.store_code, business_date: (i.published_at ?? new Date().toISOString()).slice(0, 10),
         subject_type: 'mention', subject_id: ins.id, title: `Mention ${c.needs_response ? 'perlu tanggapan' : 'negatif'}: ${i.title ?? i.url}`.slice(0, 300),

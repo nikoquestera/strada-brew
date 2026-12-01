@@ -129,3 +129,14 @@
   Only runs while the Mac is awake (missed runs fire on wake). Tested via launchctl kickstart: exit 0.
   Remove: `launchctl bootout gui/$(id -u)/com.strada.brew.ceo-sync`.
 - `.github/workflows/ceo-sync.yml` prepared (not pushed): same schedule in the cloud once on main + repo secrets.
+
+## Customer complaints → tasks automatically (1 Dec 2026)
+- Decision (Niko): every customer complaint must be fixed, so it becomes a task without a tap.
+- Reviews: ≤3★, negative tone, med/high severity, or sensitive (hygiene / food safety / staff conduct) — including a
+  4–5★ review that contains a complaint → `ceo_tasks` (source `review`), outlet set, due +1 day if high else +3 days,
+  detail = the review text + "perbaiki, lalu balas di Reputasi". Positive reviews: no task, replied on Reputasi.
+- Mentions: relevant and negative or needing a response → task (source `mention`).
+- System anomalies (voids, discounts, etc.) stay one-tap "Jadikan tugas" from Hari Ini.
+- Migration 14: `ceo_tasks.source` allows `review` / `mention`; unique (source, source_id) so re-runs never duplicate.
+- Tested: rule on sample ratings; two calls → one task (high, due tomorrow); test row removed.
+- People-raised issues from WA groups: still open (forward-to-BREW-number idea).

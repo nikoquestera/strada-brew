@@ -9,6 +9,7 @@ import { config as loadEnv } from 'dotenv'
 import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { classifyReview } from './lib/classify'
+import { createCustomerTask, reviewNeedsFix } from './lib/customerTasks'
 
 loadEnv({ path: '.env.local', quiet: true })
 
@@ -32,7 +33,7 @@ async function main() {
   const { data: stores } = await db.from('stores').select('code, gbp_location_id').eq('include_in_ceo', true).not('gbp_location_id', 'is', null)
 
   const errors: string[] = []
-  let inserted = 0, flagged = 0
+  let inserted = 0, flagged = 0, tasks = 0
   for (const s of stores ?? []) {
     const u = new URL('https://maps.googleapis.com/maps/api/place/details/json')
     u.search = new URLSearchParams({ place_id: s.gbp_location_id, fields: 'reviews,rating,user_ratings_total', reviews_sort: 'newest', reviews_no_translations: 'true', key }).toString()
@@ -60,6 +61,18 @@ async function main() {
       }).select('id').single()
       if (error) { errors.push(`insert ${s.code}: ${error.message}`); continue }
       inserted++
+      // Every complaint → a task for the outlet (also 4–5★ reviews that contain one).
+      if (reviewNeedsFix({ rating: r.rating ?? null, sentiment: c?.sentiment, severity: c?.severity, sensitive: c?.sensitive })) {
+        const high = !!c?.sensitive || (r.rating ?? 5) <= 2 || c?.severity === 'high'
+        try {
+          await createCustomerTask(db, {
+            source: 'review', sourceId: ins.id, storeCode: s.code, high,
+            title: `Tindak lanjut review ${r.rating ?? '?'}★ ${s.code}${c?.themes?.length ? ` (${c.themes.join(', ')})` : ''}`,
+            detail: `${r.author_name ?? 'Pelanggan'} · ${created.slice(0, 10)}\n"${r.text ?? '(tanpa teks)'}"\n\nPerbaiki penyebabnya di outlet, lalu balas review di halaman Reputasi.`,
+          })
+          tasks++
+        } catch (e) { errors.push(`task ${s.code}: ${e instanceof Error ? e.message : e}`) }
+      }
       if ((r.rating ?? 5) <= 3 || c?.sensitive) {
         flagged++
         await db.from('review_queue').upsert({
@@ -77,7 +90,7 @@ async function main() {
     finished_at: new Date().toISOString(), status: errors.length && !inserted ? 'error' : 'ok', rows_upserted: inserted,
     error: errors.length ? errors.join(' | ').slice(0, 2000) : null,
   }).eq('id', run?.id)
-  console.log(`reviews: ${inserted} new, ${flagged} to review queue`)
+  console.log(`reviews: ${inserted} new, ${flagged} to review queue, ${tasks} tasks`)
   for (const e of errors) console.log(`  ! ${e}`)
 }
 main()
