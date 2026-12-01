@@ -1,7 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import CeoShell from '@/components/ceo/CeoShell'
+
+export const metadata: Metadata = { title: 'BREW · Command Center' }
 
 const SERVICE_KEY = process.env.SERVICE_SUPABASE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 const ALLOWED = new Set(['ceo', 'admin'])

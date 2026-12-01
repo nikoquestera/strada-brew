@@ -32,12 +32,15 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
     getFreshness(db),
     getSales(db, codes, day, day),
     db.rpc('ceo_pace', { p_date: day, p_cutoff: cutoff }),
-    db.from('review_queue_all').select('*').eq('origin', 'brew').in('status', ['open', 'acknowledged'])
-      .in('severity', ['high', 'med']).order('created_at', { ascending: false }).limit(40),
+    db.from('review_queue_all').select('*', { count: 'exact' }).eq('origin', 'brew').in('status', ['open', 'acknowledged'])
+      .in('severity', ['high', 'med']).in('store_code', codes)
+      .order('severity', { ascending: true }) // 'high' < 'med' alphabetically → high first
+      .order('business_date', { ascending: false }).order('created_at', { ascending: false }).limit(40),
     db.from('review_queue_all').select('id', { count: 'exact', head: true }).eq('origin', 'finance').eq('status', 'open'),
   ])
   const pace = new Map(((paceRes.data ?? []) as Pace[]).map(p => [p.store_code, p]))
-  const queue = ((queueRes.data ?? []) as QueueItem[]).filter(q => !q.store_code || codes.includes(q.store_code))
+  const queue = (queueRes.data ?? []) as QueueItem[]
+  const queueTotal = queueRes.count ?? queue.length
   const byStore = new Map(sales.map(s => [s.store_code, s]))
 
   const groupNet = sales.reduce((a, s) => a + Number(s.net_sales ?? 0), 0)
@@ -65,7 +68,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
         {/* 1. What needs me today */}
         <section aria-labelledby="perhatian" className="bg-white rounded-xl border border-gray-200">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h2 id="perhatian" className="font-semibold">Perlu perhatian <span className="text-gray-400 font-normal">({queue.length})</span></h2>
+            <h2 id="perhatian" className="font-semibold">Perlu perhatian <span className="text-gray-400 font-normal">({queueTotal}{queueTotal > queue.length ? `, ${queue.length} teratas` : ''})</span></h2>
             {highOpen > 0 && <span className="text-xs font-semibold text-strada-coral">{highOpen} prioritas tinggi</span>}
           </div>
           {queue.length === 0 ? (
@@ -115,8 +118,11 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {codes.map(code => <StoreTile key={code} code={code} s={byStore.get(code)} p={pace.get(code)} isToday={isToday} drill={`/dashboard/ceo/performa?${filterQuery({ ...f, period: 'custom', from: day, to: day, stores: [code] })}`} />)}
+            {codes.filter(c => byStore.has(c)).map(code => <StoreTile key={code} code={code} s={byStore.get(code)} p={pace.get(code)} isToday={isToday} drill={`/dashboard/ceo/performa?${filterQuery({ ...f, period: 'custom', from: day, to: day, stores: [code] })}`} />)}
           </div>
+          {codes.some(c => !byStore.has(c)) && (
+            <p className="text-sm text-gray-500">Belum ada data {tanggal(day, { day: 'numeric', month: 'short' })}: {codes.filter(c => !byStore.has(c)).join(', ')}</p>
+          )}
           <p className="text-xs text-gray-500">
             Garis vertikal = target harian; bila target belum diisi, pembanding = rata-rata hari yang sama 4 minggu terakhir.
             {isToday && ' Pace = penjualan s/d jam ini vs rata-rata 4 minggu pada jam yang sama.'}

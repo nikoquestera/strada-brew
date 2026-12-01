@@ -47,7 +47,7 @@ export default async function PerformaPage({ searchParams }: { searchParams: Pro
     const target = stores.find(s => s.code === code)?.daily_target
     const c = cmpNet(code)
     return {
-      code, days, net,
+      code, days, net: days ? net : null,
       achievement: target && days ? (100 * net) / (Number(target) * days) : null,
       growth: c ? 100 * (net / c - 1) : null,
       atv: bills ? net / bills : null,

@@ -222,6 +222,7 @@ BEGIN
         FROM pos_menu_daily m
         WHERE m.business_date BETWEEN p_to - 34 AND p_to - 7
         GROUP BY 1, 2
+        HAVING sum(m.net) > 0  -- skip Rp 0 modifier / remark lines (e.g. "Less Sweet", "TA")
       ) pr
       LEFT JOIN (
         SELECT m.store_code, m.item_code, sum(m.qty) AS last7

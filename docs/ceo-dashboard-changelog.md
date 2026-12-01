@@ -38,7 +38,7 @@
 - D1 policy (Niko, 2026-12-01): cap 20%; codes matching `%STAFF%` exempt (`exempt_code_patterns`). Oct 2026 D1: 83 → 0 (all were staff discounts). `DISC OWNER` (~30%) is NOT exempt and will fire.
   S1 is closed-days only; intraday pace check comes with the Hari Ini page.
 
-## Step 5 · Pages (built, not yet viewed with a CEO login)
+## Step 5 · Pages (verified in browser with real data, 2026-12-01)
 - `/dashboard/ceo` Hari Ini (review queue with Acknowledge / Resolve / Jadikan tugas, freshness strip, per-store tiles
   with bullet bar vs target or 4-week same-weekday average, pace vs same hour), `/performa` (sortable ranking, group trend
   vs comparison, store × hour heatmap), `/kasir` (cashier table with in-store 2σ outliers, void timeline, discount log),
@@ -50,3 +50,8 @@
 - `next build` passes. Signed-out visit to /dashboard/ceo/* redirects to /login.
 - Not yet: no ceo/admin user exists, so pages haven't been viewed with data; "Tugas saya" on other modules' home
   not added (would touch other modules).
+- Browser check (niko@stradacoffee.com, admin): Hari Ini / Performa / Kasir / Tugas / receipt load with real data;
+  figures match the DB (30 Nov BSD Rp 5.248.250, SEMARANG Rp 19.641.500; Oct BSD −5,5% and SEMARANG −4,3% vs Sep).
+  Queue → "Jadikan tugas" → Tugas → receipt tested end to end, then undone. 375 px: no horizontal overflow.
+- Fixes from the check: M1 ignores Rp 0 modifier lines; queue sorted high-first with true total; stores with no data
+  show "—" (not Rp 0) and fold into one line on Hari Ini; page title "BREW · Command Center".

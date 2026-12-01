@@ -6,7 +6,7 @@ import { deltaTone, num, pct, rp, signedPct } from '@/lib/ceo/format'
 export interface RankRow {
   code: string
   days: number
-  net: number
+  net: number | null
   achievement: number | null
   growth: number | null
   atv: number | null
