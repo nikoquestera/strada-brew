@@ -58,3 +58,10 @@ accurate_api.json
 /*.jpeg
 /*.jpg
 /*.png
+/audit/
+/tests/cfit test/
+/.codex_artifacts/
+/supabase/.temp/
+/scripts/finance/*.csv
+__pycache__/
+*.pyc
