@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import AssistantPanel from './AssistantPanel'
 import { Bell, BarChart2, Coffee, ShieldAlert, ListChecks, LogOut } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -54,6 +55,7 @@ export default function CeoShell({ children, userEmail, role }: { children: Reac
       </aside>
 
       <main className="md:pl-56 pb-20 md:pb-8">{children}</main>
+      <AssistantPanel />
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-strada-black text-strada-foam grid grid-cols-4 border-t border-white/10">
         {NAV.map(({ label, href, icon: Icon }) => (

@@ -10,6 +10,7 @@
     "setup:finance": "pip install -r requirements-finance.txt && python3 -m playwright install chromium"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@supabase/ssr": "^0.10.0",
     "@supabase/supabase-js": "^2.101.1",
     "@types/papaparse": "^5.5.2",

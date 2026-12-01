@@ -1,0 +1,185 @@
+{
+  "note": "DRAFT test set for Tanya Strada (spec: Niko and Evani write the final 30). Expected values computed with SQL on 1 Dec 2026 against fixed past dates. kind: number (rupiah/count, ±0.5%), pct (±0.15 pt), text (substring, case-insensitive), unavailable (answer must say the data isn't available). 'today' is the simulated date.",
+  "today": "2026-12-01",
+  "questions": [
+    {
+      "id": "q01",
+      "q": "Berapa total net sales semua outlet kemarin?",
+      "kind": "number",
+      "expect": 53215200
+    },
+    {
+      "id": "q02",
+      "q": "Berapa net sales grup bulan November 2026?",
+      "kind": "number",
+      "expect": 1922548995
+    },
+    {
+      "id": "q03",
+      "q": "Outlet mana dengan net sales tertinggi di November 2026?",
+      "kind": "text",
+      "expect": "SEMARANG"
+    },
+    {
+      "id": "q04",
+      "q": "Outlet mana dengan net sales terendah di November 2026?",
+      "kind": "text",
+      "expect": "SMB GOLD LOUNGE"
+    },
+    {
+      "id": "q05",
+      "q": "Net sales BSD bulan lalu berapa?",
+      "kind": "number",
+      "expect": 174536155
+    },
+    {
+      "id": "q06",
+      "q": "Berapa jumlah bill SMB di November 2026?",
+      "kind": "number",
+      "expect": 3242
+    },
+    {
+      "id": "q07",
+      "q": "Berapa ATV LA.PIAZZA di November 2026?",
+      "kind": "number",
+      "expect": 151405
+    },
+    {
+      "id": "q08",
+      "q": "Net sales Semarang Oktober 2026?",
+      "kind": "number",
+      "expect": 648697750
+    },
+    {
+      "id": "q09",
+      "q": "Total net sales CV KTN (Jakarta) November 2026?",
+      "kind": "number",
+      "expect": 1308644845
+    },
+    {
+      "id": "q10",
+      "q": "Total net sales CV PRI November 2026?",
+      "kind": "number",
+      "expect": 613904150
+    },
+    {
+      "id": "q11",
+      "q": "Outlet mana yang void %-nya paling tinggi di November 2026?",
+      "kind": "text",
+      "expect": "SEMARANG"
+    },
+    {
+      "id": "q12",
+      "q": "Berapa persen diskon terhadap gross sales grup di November 2026?",
+      "kind": "pct",
+      "expect": 0.9
+    },
+    {
+      "id": "q13",
+      "q": "Berapa net sales grup November 2025?",
+      "kind": "number",
+      "expect": 1132030545
+    },
+    {
+      "id": "q14",
+      "q": "Tanggal berapa penjualan SCBD paling tinggi di November 2026?",
+      "kind": "text",
+      "expect": "11"
+    },
+    {
+      "id": "q15",
+      "q": "APC BSD November 2026 berapa?",
+      "kind": "number",
+      "expect": 80841
+    },
+    {
+      "id": "q16",
+      "q": "Berapa jumlah void di MKG selama November 2026?",
+      "kind": "number",
+      "expect": 0
+    },
+    {
+      "id": "q17",
+      "q": "Net sales KEM.TOWER minggu lalu (23–29 November 2026)?",
+      "kind": "number",
+      "expect": 6879240
+    },
+    {
+      "id": "q18",
+      "q": "Menu apa dengan pendapatan tertinggi di SMB pada 23–29 November 2026?",
+      "kind": "text",
+      "expect": "Strada Signature Iced Kopi Susu"
+    },
+    {
+      "id": "q19",
+      "q": "Berapa cup Matcha Latte terjual di semua outlet bulan November 2026?",
+      "kind": "number",
+      "expect": 1049
+    },
+    {
+      "id": "q20",
+      "q": "Menu terlaris (by net sales) di Semarang November 2026?",
+      "kind": "text",
+      "expect": "Es Kopi Susu Strada"
+    },
+    {
+      "id": "q21",
+      "q": "Berapa persen bill berisi minuman di BSD yang juga memesan makanan, November 2026?",
+      "kind": "pct",
+      "expect": 41,
+      "tolerance": 1
+    },
+    {
+      "id": "q22",
+      "q": "Ada berapa item review prioritas tinggi yang masih open?",
+      "kind": "number",
+      "expect": 211,
+      "tolerance_abs": 0
+    },
+    {
+      "id": "q23",
+      "q": "Aturan anomali apa yang paling banyak item open-nya?",
+      "kind": "text",
+      "expect": "S2"
+    },
+    {
+      "id": "q24",
+      "q": "Kasir mana di SMB yang paling banyak memberi diskon (jumlah bill berdiskon) di November 2026?",
+      "kind": "text",
+      "expect": "NASYWAA"
+    },
+    {
+      "id": "q25",
+      "q": "Total net sales grup di akhir pekan (Sabtu+Minggu) November 2026?",
+      "kind": "number",
+      "expect": 700680775
+    },
+    {
+      "id": "q26",
+      "q": "Outlet mana dengan bill terbanyak tanggal 29 November 2026?",
+      "kind": "text",
+      "expect": "SMB"
+    },
+    {
+      "id": "q27",
+      "q": "Net sales SMB Gold Lounge November 2026?",
+      "kind": "number",
+      "expect": 12373250
+    },
+    {
+      "id": "q28",
+      "q": "Berapa gross margin grup bulan lalu?",
+      "kind": "unavailable"
+    },
+    {
+      "id": "q29",
+      "q": "Rating Google BSD bulan ini berapa?",
+      "kind": "unavailable"
+    },
+    {
+      "id": "q30",
+      "q": "Berapa net sales SMS bulan November 2026?",
+      "kind": "unavailable"
+    }
+  ]
+}

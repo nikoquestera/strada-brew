@@ -78,3 +78,25 @@
 - Limits: Semarang has no attach rate (Solis gives no per-bill lines). MKG and SMB Gold Lounge show 0% food attach (no
   Makanan items sold there in Nov). Unmapped prefixes fall into "Lainnya".
 - Browser check: Nov 2026 loads under the API timeout; no duplicate items; 375 px no horizontal overflow.
+
+## Step 8 · Tanya Strada assistant (1 Dec 2026)
+- Floating "Tanya Strada" button on every /dashboard/ceo page (`src/components/ceo/AssistantPanel.tsx`); the panel
+  sends the page name and its URL filters (period, outlets) as context.
+- `POST /api/ceo/assistant` → `src/lib/ceo/assistant/agent.ts`: Claude API tool loop (`@anthropic-ai/sdk`), model from
+  `CEO_ASSISTANT_MODEL` (default `claude-sonnet-5-5`), effort medium, server-side refusal fallback (`fallbacks: "default"`),
+  system prompt + tools cached. Gate: signed in + `is_ceo_viewer()`; all reads use the user's client (RLS).
+- Tools (`src/lib/ceo/assistant/tools.ts`), read-only and whitelisted, no free-form SQL:
+  `query_metrics` (ceo_sales_daily, ceo_cashier_daily, ceo_menu_daily, ceo_attach_day, review_queue_all; listed dims and
+  measures only; sum/avg/min/max/count; group by dims, date, month, weekday; range caps per view), `get_bill`,
+  `list_review_items`, `draft_task` (not saved — the panel shows "Simpan tugas", which calls the existing createTask action).
+- Every answer lists its source (view + filters) with a "lihat data" link to the same filtered page. The prompt forbids
+  estimates; missing data → "belum tersedia" (Accurate, reviews, mentions, SOP docs, SMS).
+- Migration 12: `assistant_log` (question, answer, tool calls, tokens, duration, error, rating for review).
+- Not built: `search_docs` (needs the Drive ingest + pgvector `docs_chunks`; no docs connected yet).
+- Test set `tests/assistant/questions.json` (DRAFT — spec says Niko and Evani write the final 30; expected values from
+  SQL on fixed past dates) + runner `npx tsx tests/assistant/run.ts`. Result: **30/30** (first run 29/30: q24 had a tied,
+  meaningless expected value — SMB had 0 voids — and was replaced). Full run ≈ 200k input / 14k output tokens.
+- Browser check: panel on Performa with BSD/Nov filter answered from the page context, showed source + link, and a task
+  draft (not saved); the question was written to assistant_log.
+- Deploy needs `ANTHROPIC_API_KEY` (and optionally `CEO_ASSISTANT_MODEL`) in Vercel.
+- Seen while testing: Quinos outlets show 0 voids — the Quinos sync has no line-void report yet (known open item, V4).
