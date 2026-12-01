@@ -1,0 +1,38 @@
+# CEO dashboard syncs in the cloud. Replaces the launchd job on Niko's Mac once this is on main
+# (GitHub only runs scheduled workflows from the default branch). Times are UTC: WIB = UTC+7.
+name: ceo-sync
+on:
+  schedule:
+    - cron: '5 0-16 * * *'    # hourly 07:05–23:05 WIB
+    - cron: '5 19 * * *'      # 02:05 WIB late pass (bills closed after midnight)
+  workflow_dispatch: {}
+concurrency: { group: ceo-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      QUINOS_CLOUD_EMAIL: ${{ secrets.QUINOS_CLOUD_EMAIL }}
+      QUINOS_CLOUD_PASSWORD: ${{ secrets.QUINOS_CLOUD_PASSWORD }}
+      SOLIS_BASE_URL: ${{ secrets.SOLIS_BASE_URL }}
+      SOLIS_EMAIL: ${{ secrets.SOLIS_EMAIL }}
+      SOLIS_PASSWORD: ${{ secrets.SOLIS_PASSWORD }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsx sync/quinos.ts
+      - run: npx tsx sync/solis.ts
+        if: always()
+      - run: npx tsx sync/anomalies.ts
+        if: always()
+      - name: mentions (every 3 h)
+        if: always() && github.event.schedule == '5 0-16 * * *'
+        run: '[ $(( $(date -u +%H) % 3 )) -eq 2 ] && npx tsx sync/mentions.ts || echo skip'
+      - run: npx tsx sync/reviews.ts
+        if: always()

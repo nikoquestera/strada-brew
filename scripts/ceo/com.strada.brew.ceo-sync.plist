@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.strada.brew.ceo-sync</string>
+  <key>ProgramArguments</key><array><string>/Users/questmotors/strada-brew/scripts/ceo/sync-hourly.sh</string></array>
+  <!-- Every hour at :05 (local time). The script itself only works 07–24 WIB + 02 WIB. Missed runs fire on wake. -->
+  <key>StartCalendarInterval</key><dict><key>Minute</key><integer>5</integer></dict>
+  <key>StandardOutPath</key><string>/Users/questmotors/strada-brew/_private/sync-launchd.out</string>
+  <key>StandardErrorPath</key><string>/Users/questmotors/strada-brew/_private/sync-launchd.err</string>
+</dict>
+</plist>

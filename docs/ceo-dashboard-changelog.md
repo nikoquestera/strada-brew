@@ -119,3 +119,13 @@
 - Hari Ini: the two placeholder cards now show new reviews (7 days) and latest mentions. Freshness strip: Mentions
   connected; Reviews connected once the Places key exists.
 - Mobile nav: 6 items, one-word labels. Instagram Graph API not built (needs a Meta token for the business account).
+
+## Scheduling + blank-page fix (1 Dec 2026)
+- Pages looked blank on 1 Dec: default period "Bulan ini" = only today, and nothing had synced today. Default now opens
+  on the previous month on the 1st–2nd. Today's data loaded (all stores match Quinos/Solis).
+- Hourly sync on Niko's Mac (interim, no push): `scripts/ceo/sync-hourly.sh` via launchd
+  `~/Library/LaunchAgents/com.strada.brew.ceo-sync.plist` (copy in `scripts/ceo/`). Every hour at :05, works
+  07–24 WIB + 02 WIB; Quinos → Solis → anomalies, mentions every 3 h; lock file prevents overlap; log `_private/sync-cron.log`.
+  Only runs while the Mac is awake (missed runs fire on wake). Tested via launchctl kickstart: exit 0.
+  Remove: `launchctl bootout gui/$(id -u)/com.strada.brew.ceo-sync`.
+- `.github/workflows/ceo-sync.yml` prepared (not pushed): same schedule in the cloud once on main + repo secrets.
