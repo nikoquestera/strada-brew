@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import AssistantPanel from './AssistantPanel'
-import { Bell, BarChart2, Coffee, ShieldAlert, ListChecks, LogOut } from 'lucide-react'
+import { Bell, BarChart2, Coffee, Star, ShieldAlert, ListChecks, LogOut } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 const NAV = [
@@ -10,6 +10,7 @@ const NAV = [
   { label: 'Performa', href: '/dashboard/ceo/performa', icon: BarChart2 },
   { label: 'Menu', href: '/dashboard/ceo/menu', icon: Coffee },
   { label: 'Kasir & Kontrol', href: '/dashboard/ceo/kasir', icon: ShieldAlert },
+  { label: 'Reputasi', href: '/dashboard/ceo/reputasi', icon: Star },
   { label: 'Tugas', href: '/dashboard/ceo/tugas', icon: ListChecks },
 ]
 
@@ -57,11 +58,11 @@ export default function CeoShell({ children, userEmail, role }: { children: Reac
       <main className="md:pl-56 pb-20 md:pb-8">{children}</main>
       <AssistantPanel />
 
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-strada-black text-strada-foam grid grid-cols-4 border-t border-white/10">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-strada-black text-strada-foam grid grid-cols-6 border-t border-white/10">
         {NAV.map(({ label, href, icon: Icon }) => (
           <Link key={href} href={`${href}${qs}`}
             className={`flex flex-col items-center gap-0.5 py-2 text-[10px] ${isActive(href) ? 'text-white' : 'text-strada-foam/60'}`}>
-            <Icon size={18} className={isActive(href) ? 'text-strada-teal' : ''} />{label}
+            <Icon size={18} className={isActive(href) ? 'text-strada-teal' : ''} />{label.split(' ')[0]}
           </Link>
         ))}
       </nav>

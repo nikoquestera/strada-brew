@@ -100,3 +100,22 @@
   draft (not saved); the question was written to assistant_log.
 - Deploy needs `ANTHROPIC_API_KEY` (and optionally `CEO_ASSISTANT_MODEL`) in Vercel.
 - Seen while testing: Quinos outlets show 0 voids — the Quinos sync has no line-void report yet (known open item, V4).
+
+## Step 9 · Reviews + mentions (1 Dec 2026)
+- Migration 13: `reviews` (dedupe hash, Claude sentiment/themes/severity, reply draft, replied), `review_snapshots`
+  (daily rating + count), `mentions` (URL-hash dedupe, relevance, sentiment, needs_response), rules RV1 / MN1,
+  Google place_id per store in `stores.gbp_location_id` (SMB GOLD LOUNGE has none).
+- `sync/mentions.ts`: Google News RSS + GDELT DOC API (no key) → Claude Haiku 5.5 relevance/sentiment
+  (`sync/lib/classify.ts`, structured output). Relevant negative / needs-response → review_queue MN1.
+  First run: 26 saved, 9 relevant (press about Strada / Evani), 0 flagged. GDELT throttles: 6 s between calls.
+- `sync/reviews.ts`: Places Details (legacy), 5 newest reviews + rating per store, Claude classification and reply
+  draft; ≤3★ or hygiene / food-safety / staff-conduct → review_queue RV1 (high if sensitive or ≤2★); overflow warning
+  when all 5 are new. `ReviewProvider` interface for the layer-2 backfill (Outscraper/SerpApi) — not wired.
+  **Not run against Google yet: `GOOGLE_PLACES_API_KEY` is not set** (script exits cleanly). Classifier tested on two
+  sample reviews (hair in croissant + rude cashier → high/sensitive; 5★ → low).
+- Page `/dashboard/ceo/reputasi` (Pelanggan & Reputasi): rating per store with Δ over the period, review counts,
+  ≤3★, theme bars (negative share), mentions feed, unanswered reviews (lowest first) with editable Claude draft,
+  "Salin balasan", "Buka di Google Maps", "Tandai sudah dibalas" (no GBP — replying happens in Maps).
+- Hari Ini: the two placeholder cards now show new reviews (7 days) and latest mentions. Freshness strip: Mentions
+  connected; Reviews connected once the Places key exists.
+- Mobile nav: 6 items, one-word labels. Instagram Graph API not built (needs a Meta token for the business account).

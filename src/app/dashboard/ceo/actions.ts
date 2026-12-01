@@ -78,3 +78,14 @@ export async function setTaskStatus(id: string, status: 'open' | 'in_progress' |
   revalidatePath('/dashboard/ceo/tugas')
   return { ok: true }
 }
+
+/** Evani replied on Google Maps herself (no GBP API): record the reply text and mark it replied. */
+export async function markReviewReplied(id: string, replyText: string): Promise<Result> {
+  const { db, email } = await userEmail()
+  if (!email) return { ok: false, error: 'Tidak login' }
+  const { data, error } = await db.from('reviews').update({ replied: true, reply_text: replyText.trim() || null }).eq('id', id).select('id')
+  if (error) return { ok: false, error: error.message }
+  if (!data?.length) return { ok: false, error: 'Tidak ada akses' }
+  revalidatePath('/dashboard/ceo/reputasi')
+  return { ok: true }
+}

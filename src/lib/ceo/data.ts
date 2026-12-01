@@ -105,7 +105,7 @@ export interface Freshness {
 /** Per-source "data s/d" — stale = no successful sync in 2 h (only flagged 07:00–23:00 WIB). */
 export async function getFreshness(db: SupabaseClient): Promise<Freshness[]> {
   const sources: Array<[string, string, boolean]> = [
-    ['quinos', 'Quinos', true], ['solis', 'Solis', true], ['accurate', 'Accurate', false], ['reviews', 'Reviews', false], ['mentions', 'Mentions', false],
+    ['quinos', 'Quinos', true], ['solis', 'Solis', true], ['accurate', 'Accurate', false], ['reviews', 'Reviews', Boolean(process.env.GOOGLE_PLACES_API_KEY)], ['mentions', 'Mentions', true],
   ]
   const { data } = await db.from('sync_runs').select('source, finished_at').eq('status', 'ok')
     .in('source', ['quinos', 'solis', 'accurate', 'reviews', 'mentions']).order('finished_at', { ascending: false }).limit(200)

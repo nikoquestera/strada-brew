@@ -28,7 +28,8 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
   const nowWIB = new Date(Date.now() + 7 * 3600_000)
   const cutoff = isToday ? nowWIB.toISOString().slice(11, 16) : '23:59'
 
-  const [freshness, sales, paceRes, queueRes, financeOpen] = await Promise.all([
+  const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString()
+  const [freshness, sales, paceRes, queueRes, financeOpen, revRes, menRes] = await Promise.all([
     getFreshness(db),
     getSales(db, codes, day, day),
     db.rpc('ceo_pace', { p_date: day, p_cutoff: cutoff }),
@@ -37,7 +38,11 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
       .order('severity', { ascending: true }) // 'high' < 'med' alphabetically → high first
       .order('business_date', { ascending: false }).order('created_at', { ascending: false }).limit(40),
     db.from('review_queue_all').select('id', { count: 'exact', head: true }).eq('origin', 'finance').eq('status', 'open'),
+    db.from('reviews').select('id, store_code, rating, text').in('store_code', codes).gte('created_at', weekAgo).order('rating').order('created_at', { ascending: false }).limit(5),
+    db.from('mentions').select('id, url, title, publisher, needs_response').eq('relevant', true).order('published_at', { ascending: false, nullsFirst: false }).limit(4),
   ])
+  const reviews = (revRes.data ?? []) as Array<{ id: string; store_code: string; rating: number | null; text: string | null }>
+  const mentions = (menRes.data ?? []) as Array<{ id: string; url: string; title: string | null; publisher: string | null; needs_response: boolean }>
   const pace = new Map(((paceRes.data ?? []) as Pace[]).map(p => [p.store_code, p]))
   const queue = (queueRes.data ?? []) as QueueItem[]
   const queueTotal = queueRes.count ?? queue.length
@@ -130,13 +135,38 @@ export default async function HariIniPage({ searchParams }: { searchParams: Prom
         </section>
 
         <section className="grid gap-3 md:grid-cols-2">
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <h2 className="font-semibold mb-1">Review Google baru</h2>
-            <p className="text-sm text-gray-500">Belum terhubung — dibangun di langkah 9 (Places API + provider review).</p>
+          <div className="bg-white rounded-xl border border-gray-200">
+            <h2 className="px-4 pt-3 pb-2 font-semibold">Review Google baru <span className="text-gray-400 font-normal">(7 hari)</span></h2>
+            {!process.env.GOOGLE_PLACES_API_KEY ? (
+              <p className="px-4 pb-3 text-sm text-gray-500">Belum terhubung — perlu <code>GOOGLE_PLACES_API_KEY</code>.</p>
+            ) : reviews.length === 0 ? (
+              <p className="px-4 pb-3 text-sm text-gray-500">Tidak ada review baru.</p>
+            ) : (
+              <ul className="divide-y divide-gray-100 text-sm">
+                {reviews.map(r => (
+                  <li key={r.id} className="px-4 py-2">
+                    <span className={(r.rating ?? 5) <= 3 ? 'text-strada-coral' : 'text-strada-amber'}>{'★'.repeat(r.rating ?? 0)}</span>
+                    <span className="ml-2 font-semibold">{r.store_code}</span>
+                    <span className="ml-2 text-gray-600">{(r.text ?? '').slice(0, 90)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href={`/dashboard/ceo/reputasi?${filterQuery({ ...f, period: 'mtd' })}`} className="block px-4 py-2 border-t border-gray-100 text-xs text-strada-blue font-semibold">Buka Reputasi →</Link>
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <h2 className="font-semibold mb-1">Mention & berita</h2>
-            <p className="text-sm text-gray-500">Belum terhubung — dibangun di langkah 9.</p>
+          <div className="bg-white rounded-xl border border-gray-200">
+            <h2 className="px-4 pt-3 pb-2 font-semibold">Mention &amp; berita terbaru</h2>
+            {mentions.length === 0 ? <p className="px-4 pb-3 text-sm text-gray-500">Belum ada mention.</p> : (
+              <ul className="divide-y divide-gray-100 text-sm">
+                {mentions.map(m => (
+                  <li key={m.id} className="px-4 py-2">
+                    <a href={m.url} target="_blank" rel="noreferrer" className="hover:underline">{m.title}</a>
+                    <span className="text-xs text-gray-500"> · {m.publisher}{m.needs_response ? ' · perlu tanggapan' : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href={`/dashboard/ceo/reputasi?${filterQuery({ ...f, period: 'mtd' })}`} className="block px-4 py-2 border-t border-gray-100 text-xs text-strada-blue font-semibold">Semua mention →</Link>
           </div>
         </section>
       </div>
