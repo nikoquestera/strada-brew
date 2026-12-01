@@ -6,5 +6,5 @@ ALTER TABLE brew_users ADD CONSTRAINT brew_users_role_check
 
 -- Niko: admin (CEO dashboard + is_ceo_viewer). The Supabase Auth account is created by Niko, not here.
 INSERT INTO brew_users (email, full_name, role)
-VALUES ('niko.questera@gmail.com', 'Niko', 'admin')
+VALUES ('niko@stradacoffee.com', 'Niko', 'admin')
 ON CONFLICT (email) DO NOTHING;
