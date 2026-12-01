@@ -44,7 +44,17 @@ export interface QuinosRevenueData {
   hutang_pajak_pemkot: number
 }
 
-export async function createQuinosSession(): Promise<string[]> {
+export interface QuinosCredentials {
+  email: string
+  password: string
+}
+
+/**
+ * Log in to Quinos Cloud and return session cookies.
+ * `creds` is optional so existing finance callers keep their current behaviour unchanged;
+ * new callers (sync/quinos.ts) must always pass env-sourced credentials.
+ */
+export async function createQuinosSession(creds?: QuinosCredentials): Promise<string[]> {
   const axiosInstance = axios.create({
     maxRedirects: 0,
     validateStatus: status => status >= 200 && status < 400
@@ -71,8 +81,8 @@ export async function createQuinosSession(): Promise<string[]> {
 
   try {
     const loginData = querystring.stringify({
-      'data[Staff][email]': 'kopiterbaiknusantara1@gmail.com',
-      'data[Staff][password]': 'strada123'
+      'data[Staff][email]': creds?.email ?? 'kopiterbaiknusantara1@gmail.com',
+      'data[Staff][password]': creds?.password ?? 'strada123'
     })
 
     const loginRes = await axiosInstance.post('https://quinoscloud.com/cloud/staffs/login', loginData, {
