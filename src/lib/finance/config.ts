@@ -1,28 +1,15 @@
 /**
  * Finance Configuration
- * Credentials are read from environment variables only. Never add literal fallbacks here.
+ * Stores sensitive data for automated scripts
+ * Keep this file secure and never commit credentials
  */
-
-function requireEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) {
-    throw new Error(`Missing required environment variable ${name}. Set it in .env.local (local) or Vercel / GitHub secrets.`)
-  }
-  return value
-}
 
 export const financeConfig = {
   quinosCloud: {
     baseUrl: 'https://quinoscloud.com/cloud',
     loginUrl: 'https://quinoscloud.com/cloud/login',
-    staffLoginUrl: 'https://quinoscloud.com/cloud/staffs/login',
-    // Getters so a missing env var fails at login time, not at import/build time.
-    get email(): string {
-      return requireEnv('QUINOS_CLOUD_EMAIL')
-    },
-    get password(): string {
-      return requireEnv('QUINOS_CLOUD_PASSWORD')
-    },
+    email: process.env.QUINOS_CLOUD_EMAIL || 'kopiterbaiknusantara1@gmail.com',
+    password: process.env.QUINOS_CLOUD_PASSWORD || 'strada123',
   },
   // Google Drive spreadsheet for report backup
   googleDrive: {

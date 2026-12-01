@@ -41,20 +41,3 @@ yarn-error.log*
 next-env.d.ts
 .env.local
 .env*.local
-
-# private / financial / personal files — never commit (see CEO-DASHBOARD spec §1)
-/_private/
-*.log
-*.sqlite
-accurate_api.json
-/accurate_journals_*.json
-/missing_*.json
-/reference_*.json
-/audit_process_log.json
-/*.csv
-/*.xlsx
-/*.pdf
-/*.docx
-/*.jpeg
-/*.jpg
-/*.png

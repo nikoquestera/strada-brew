@@ -1,6 +1,5 @@
 import axios from 'axios'
 import * as querystring from 'querystring'
-import { financeConfig } from './config'
 
 export interface QuinosRevenueData {
   store_name: string
@@ -64,7 +63,7 @@ export async function createQuinosSession(): Promise<string[]> {
   }
 
   try {
-    const initRes = await axiosInstance.get(financeConfig.quinosCloud.loginUrl)
+    const initRes = await axiosInstance.get('https://quinoscloud.com/cloud/login')
     updateCookies(initRes.headers['set-cookie'])
   } catch (e: any) {
     throw new Error(`Gagal inisialisasi session: ${e.message}`)
@@ -72,11 +71,11 @@ export async function createQuinosSession(): Promise<string[]> {
 
   try {
     const loginData = querystring.stringify({
-      'data[Staff][email]': financeConfig.quinosCloud.email,
-      'data[Staff][password]': financeConfig.quinosCloud.password
+      'data[Staff][email]': 'kopiterbaiknusantara1@gmail.com',
+      'data[Staff][password]': 'strada123'
     })
 
-    const loginRes = await axiosInstance.post(financeConfig.quinosCloud.staffLoginUrl, loginData, {
+    const loginRes = await axiosInstance.post('https://quinoscloud.com/cloud/staffs/login', loginData, {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Cookie': cookies.join('; '),
@@ -123,7 +122,7 @@ export async function fetchQuinosRevenue(date: string, store: string, onProgress
     log('⏳ [10%] Inisialisasi koneksi ke Quinos Cloud...')
 
     try {
-      const initRes = await axiosInstance.get(financeConfig.quinosCloud.loginUrl)
+      const initRes = await axiosInstance.get('https://quinoscloud.com/cloud/login')
       updateCookies(initRes.headers['set-cookie'])
     } catch (e: any) {
       throw new Error(`Gagal inisialisasi session: ${e.message}`)
@@ -133,11 +132,11 @@ export async function fetchQuinosRevenue(date: string, store: string, onProgress
 
     try {
       const loginData = querystring.stringify({
-        'data[Staff][email]': financeConfig.quinosCloud.email,
-        'data[Staff][password]': financeConfig.quinosCloud.password
+        'data[Staff][email]': 'kopiterbaiknusantara1@gmail.com',
+        'data[Staff][password]': 'strada123'
       })
 
-      const loginRes = await axiosInstance.post(financeConfig.quinosCloud.staffLoginUrl, loginData, {
+      const loginRes = await axiosInstance.post('https://quinoscloud.com/cloud/staffs/login', loginData, {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           'Cookie': cookies.join('; '),
