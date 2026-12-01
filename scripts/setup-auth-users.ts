@@ -6,13 +6,12 @@
  *
  * What it does:
  *   - Reads all rows from brew_users (email + role)
- *   - Creates a Supabase Auth account for each with password $INITIAL_USER_PASSWORD and email pre-confirmed
+ *   - Creates a Supabase Auth account for each with password "strada" and email pre-confirmed
  *   - Skips users that already exist in Auth
  *
  * Run from the project root. Requires .env.local with:
  *   NEXT_PUBLIC_SUPABASE_URL
  *   SERVICE_SUPABASE_KEY  (service role key — never the anon key)
- *   INITIAL_USER_PASSWORD (temporary password; users must change it after first login)
  */
 
 import { createClient } from '@supabase/supabase-js'
@@ -35,12 +34,7 @@ if (fs.existsSync(envPath)) {
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 const SERVICE_KEY = process.env.SERVICE_SUPABASE_KEY
-const DEFAULT_PASSWORD = process.env.INITIAL_USER_PASSWORD
-
-if (!DEFAULT_PASSWORD || DEFAULT_PASSWORD.length < 12) {
-  console.error('Missing INITIAL_USER_PASSWORD (min 12 chars) in .env.local')
-  process.exit(1)
-}
+const DEFAULT_PASSWORD = 'strada'
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error('Missing NEXT_PUBLIC_SUPABASE_URL or SERVICE_SUPABASE_KEY in .env.local')
@@ -105,7 +99,7 @@ async function main() {
           if (updateError) {
             console.log(`ERROR resetting password: ${updateError.message}`)
           } else {
-            console.log(`password reset to INITIAL_USER_PASSWORD (id: ${existing.id})`)
+            console.log(`password reset to "strada" (id: ${existing.id})`)
           }
         } else {
           console.log('already exists — could not locate to reset password')
@@ -118,7 +112,7 @@ async function main() {
     }
   }
 
-  console.log('\nDone. Users can log in with their email and the INITIAL_USER_PASSWORD value.')
+  console.log('\nDone. Users can log in with their email and password "strada".')
   console.log('They can change their password from inside the dashboard.')
 }
 

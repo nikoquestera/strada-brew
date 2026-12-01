@@ -73,9 +73,9 @@ This module provides automated revenue report generation for Strada Coffee's BRE
 4. **Configure environment variables**
    Add to `.env.local`:
    ```env
-   # Quinos Cloud (required — no built-in defaults)
-   QUINOS_CLOUD_EMAIL=[stored in Vercel env]
-   QUINOS_CLOUD_PASSWORD=[stored in Vercel env]
+   # Quinos Cloud (optional, defaults are built-in)
+   QUINOS_CLOUD_EMAIL=kopiterbaiknusantara1@gmail.com
+   QUINOS_CLOUD_PASSWORD=strada123
 
    # Google Drive (for future integration)
    GOOGLE_DRIVE_SPREADSHEET_URL=https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID
@@ -311,8 +311,8 @@ python3 scripts/finance/extract_revenue.py <date> <store> <email> <password> fal
 
 ```bash
 # .env.local (never commit this)
-QUINOS_CLOUD_EMAIL=[stored in Vercel env]
-QUINOS_CLOUD_PASSWORD=[stored in Vercel env]
+QUINOS_CLOUD_EMAIL=kopiterbaiknusantara1@gmail.com
+QUINOS_CLOUD_PASSWORD=strada123
 ACCURATE_API_KEY=your_secret_key
 ```
 

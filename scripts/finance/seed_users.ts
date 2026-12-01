@@ -2,10 +2,6 @@ import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseKey = process.env.SERVICE_SUPABASE_KEY!
-const initialPassword = process.env.INITIAL_USER_PASSWORD
-if (!initialPassword || initialPassword.length < 12) {
-  throw new Error('Missing INITIAL_USER_PASSWORD (min 12 chars) in environment')
-}
 const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
     autoRefreshToken: false,
@@ -28,7 +24,7 @@ async function seedUsers() {
     // 1. Create Auth User if not exists (using Admin API)
     const { data: authData, error: authError } = await supabase.auth.admin.createUser({
       email: user.email,
-      password: initialPassword, // users must change this after first login
+      password: 'InitialPassword123!', // You should change this immediately
       email_confirm: true
     })
 
@@ -59,7 +55,7 @@ async function seedUsers() {
   }
 
   console.log('\n✅ Seeding complete!')
-  console.log('NOTE: New users were created with INITIAL_USER_PASSWORD. Ask them to change it after first login.')
+  console.log('NOTE: Initial password for all new users is: InitialPassword123!')
 }
 
 seedUsers()

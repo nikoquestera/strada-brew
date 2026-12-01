@@ -1,10 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY')
-}
+const supabaseUrl = 'https://yalgiinueczpmrolisdd.supabase.co'
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhbGdpaW51ZWN6cG1yb2xpc2RkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyMjE2NDksImV4cCI6MjA5MDc5NzY0OX0.x81uSt8iMz7pMqtuwRWvLWI45QZg-8KvWZSJrHFrEgo'
 const supabase = createClient(supabaseUrl, supabaseKey)
 
 async function debug() {
