@@ -55,3 +55,26 @@
   Queue → "Jadikan tugas" → Tugas → receipt tested end to end, then undone. 375 px: no horizontal overflow.
 - Fixes from the check: M1 ignores Rp 0 modifier lines; queue sorted high-first with true total; stores with no data
   show "—" (not Rp 0) and fold into one line on Hari Ini; page title "BREW · Command Center".
+
+## Data load · backlog · step 6 deferred (1 Dec 2026)
+- Quinos backfill 2025-01-01..2026-11-30 complete; every store-day matches the Quinos summary to the rupiah.
+  One DNS error stopped SMB at 2025-09-12; resumed and matched. Daily tables rebuilt; detection run over all history.
+- Review backlog: 6,984 open items with business_date before 1 Nov 2026 set to `dismissed`
+  (resolution_note `auto-archive: backlog >30 hari`, reversible). 584 recent items remain open.
+- Time zone: all date logic uses WIB (UTC+7) from the absolute clock; POS times stored with +07:00. Independent of laptop TZ.
+- Step 6 (Accurate) deferred: the only live token is Finance's (Selena). Accurate rotates refresh tokens, so a second
+  consumer refreshing it would invalidate Finance's copy and Finance's code then deletes the row. Needs a separate
+  OAuth grant for the sync (e.g. Niko connects once) before any Accurate work.
+
+## Step 7 · Menu & Produk (1 Dec 2026)
+- Page `/dashboard/ceo/menu`: menu engineering per group (Minuman/Makanan/Kue) — Star/Plowhorse/Puzzle/Dog with
+  Kasavana–Smith cuts (popularity ≥ 70% of equal share; average price vs weighted average as a stand-in for margin
+  until recipe cost exists); movers vs previous equal period; attach rate (drink bills that also have food / cake);
+  items not sold in the last 14 days (sold in the 90 days before).
+- Migration 11: `ceo_menu_groups` (item-code prefix → group for Quinos, category → group for Solis; editable table),
+  `ceo_menu_group()`, `ceo_menu_items()`, index on `pos_menu_daily (store_code, business_date)`,
+  `ceo_attach_day` + `ceo_rebuild_attach()` (pre-computed, called from `rebuildDaily`; one-off `sync/rebuild-attach.ts`).
+- Items are merged on name across POS (Quinos and Solis codes differ); "Add …" items count as Add-on.
+- Limits: Semarang has no attach rate (Solis gives no per-bill lines). MKG and SMB Gold Lounge show 0% food attach (no
+  Makanan items sold there in Nov). Unmapped prefixes fall into "Lainnya".
+- Browser check: Nov 2026 loads under the API timeout; no duplicate items; 375 px no horizontal overflow.

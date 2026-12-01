@@ -14,13 +14,18 @@ export function* chunks(from: string, to: string, days: number): Generator<[stri
   }
 }
 
-/** Rebuild ceo_store_day / ceo_cashier_day for the range (delete + insert per chunk; safe to re-run). */
+/** Rebuild ceo_store_day / ceo_cashier_day / ceo_attach_day for the range (delete + insert per chunk; safe to re-run). */
 export async function rebuildDaily(db: SupabaseClient, from: string, to: string, chunkDays = 14): Promise<number> {
   let storeDays = 0
   for (const [s, e] of chunks(from, to, chunkDays)) {
     const { data, error } = await db.rpc('ceo_rebuild_daily', { p_from: s, p_to: e })
     if (error) throw new Error(`ceo_rebuild_daily ${s}..${e}: ${error.message}`)
     storeDays += (data as Array<{ store_days: number }>)?.[0]?.store_days ?? 0
+  }
+  // Attach rate (Menu page): smaller chunks, the bill-line join is heavier.
+  for (const [s, e] of chunks(from, to, 7)) {
+    const { error } = await db.rpc('ceo_rebuild_attach', { p_from: s, p_to: e })
+    if (error) throw new Error(`ceo_rebuild_attach ${s}..${e}: ${error.message}`)
   }
   return storeDays
 }

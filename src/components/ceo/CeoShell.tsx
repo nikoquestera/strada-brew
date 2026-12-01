@@ -1,12 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Bell, BarChart2, ShieldAlert, ListChecks, LogOut } from 'lucide-react'
+import { Bell, BarChart2, Coffee, ShieldAlert, ListChecks, LogOut } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 const NAV = [
   { label: 'Hari Ini', href: '/dashboard/ceo', icon: Bell },
   { label: 'Performa', href: '/dashboard/ceo/performa', icon: BarChart2 },
+  { label: 'Menu', href: '/dashboard/ceo/menu', icon: Coffee },
   { label: 'Kasir & Kontrol', href: '/dashboard/ceo/kasir', icon: ShieldAlert },
   { label: 'Tugas', href: '/dashboard/ceo/tugas', icon: ListChecks },
 ]
