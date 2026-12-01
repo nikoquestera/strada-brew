@@ -77,7 +77,7 @@ npm install xlsx                # Excel file parsing (schedule/report parsing)
    ```
    NEXT_PUBLIC_SUPABASE_URL        = https://yalgiinueczpmrolisdd.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY   = [from Supabase dashboard]
-   RESEND_API_KEY                  = re_FQBwKdP1_FpChY99xmBtzL4K1eUi1N2MM
+   RESEND_API_KEY                  = [stored in Vercel env]
    HRD_EMAIL                       = niko.questera@gmail.com
    ANTHROPIC_API_KEY               = [from Anthropic dashboard]
    GOOGLE_SERVICE_ACCOUNT_JSON     = [full JSON string of service account]
@@ -430,7 +430,7 @@ Closed:
   supabase login
   supabase link --project-ref yalgiinueczpmrolisdd
   supabase functions deploy contract-reminder
-  supabase secrets set RESEND_API_KEY=re_FQBwKdP1_FpChY99xmBtzL4K1eUi1N2MM
+  supabase secrets set RESEND_API_KEY=[stored in Vercel env]
   supabase secrets set HRD_EMAIL=niko.questera@gmail.com
   ```
 
@@ -762,7 +762,7 @@ npm install
 # Create .env.local
 NEXT_PUBLIC_SUPABASE_URL=https://yalgiinueczpmrolisdd.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=[from Supabase > Settings > API]
-RESEND_API_KEY=re_FQBwKdP1_FpChY99xmBtzL4K1eUi1N2MM
+RESEND_API_KEY=[stored in Vercel env]
 HRD_EMAIL=niko.questera@gmail.com
 ANTHROPIC_API_KEY=[from console.anthropic.com]
 GOOGLE_SERVICE_ACCOUNT_JSON=[stringified JSON from Google Cloud service account]
