@@ -95,12 +95,6 @@ const num = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : parseFloat(String(v))
   return Number.isFinite(n) ? n : null
 }
-/** First present key wins — Quinos field names are not documented, so we accept known aliases. */
-const pick = (o: Row | undefined, ...keys: string[]): unknown => {
-  if (!o) return undefined
-  for (const k of keys) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]
-  return undefined
-}
 const str = (v: unknown): string | null => (v === undefined || v === null || v === '' ? null : String(v).trim())
 const truthy = (v: unknown): boolean => v === true || v === 1 || v === '1' || String(v).toLowerCase() === 'true'
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -118,7 +112,9 @@ class QuinosClient {
   /** GET a report; re-login on redirect/HTML (expired session); 3 retries with backoff. */
   async report(endpoint: string, date: string, store: string): Promise<unknown> {
     const qd = quinosDate(date)
-    const url = `${REPORT_BASE}/${endpoint}/${qd}/${qd}/${encodeURIComponent(store)}`
+    const url = endpoint === 'getTransactionDetailReport'
+      ? `${REPORT_BASE}/${endpoint}/${qd}/${encodeURIComponent(store)}/` // detail: single date (from/to form returns [])
+      : `${REPORT_BASE}/${endpoint}/${qd}/${qd}/${encodeURIComponent(store)}`
     let lastErr: unknown
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
       await sleep(THROTTLE_MS)
@@ -156,6 +152,7 @@ interface ParsedDay {
 }
 
 function mapDay(store: string, date: string, detail: unknown, summary: unknown): ParsedDay {
+  // Field names confirmed against live getTransactionDetailReport output (BSD 2026-11-30).
   const entries = Array.isArray(detail) ? (detail as Row[]) : []
   const bills: Row[] = []
   const lines: Row[] = []
@@ -168,89 +165,73 @@ function mapDay(store: string, date: string, detail: unknown, summary: unknown):
   for (const entry of entries) {
     const t = (entry.Transaction ?? {}) as Row
     Object.keys(t).forEach(k => billFields.add(k))
-    const billId = str(pick(t, 'id', 'transaction_id', 'bill_no', 'code'))
+    const billId = str(t.id) // global Quinos id; t.transaction_id is the per-POS receipt number (kept in raw)
     if (!billId) continue
-    const isVoid = truthy(pick(t, 'is_void', 'void', 'is_cancel', 'cancelled'))
-    const discount = num(pick(t, 'discount', 'total_discount')) ?? 0
-    const service = num(pick(t, 'service_charge', 'service')) ?? 0
-    const tax = num(pick(t, 'tax', 'total_tax')) ?? 0
-    const rounding = num(pick(t, 'rounding')) ?? 0
-    const gross = num(pick(t, 'subtotal', 'gross', 'sub_total'))
-    // Net sales = sales after discount, before service & tax (to be confirmed against Quinos UI).
-    const net = num(pick(t, 'net_sales', 'netsales', 'net')) ?? (gross !== null ? gross - discount : null)
-    if (!isVoid && net !== null) parsedNet += net
+    const isVoid = truthy(t.void_transaction)
+    const gross = num(t.subtotal) ?? 0
+    const discount = num(t.discount) ?? 0
+    const net = gross - discount // Quinos "net sales" = subtotal − discount (matches summary report)
+    if (!isVoid) parsedNet += net
 
     const rawLines = (Array.isArray(entry.TransactionLine) ? entry.TransactionLine : []) as Row[]
     const payments: Array<{ code: string; amount: number }> = []
-    rawLines.forEach((l, idx) => {
+    const discounts: Array<{ code: string; amount: number }> = []
+    let lineNo = 0
+    for (const l of rawLines) {
       Object.keys(l).forEach(k => lineFields.add(k))
-      const payCode = str(pick(l, 'payment_code'))
-      if (payCode) {
-        payments.push({ code: payCode, amount: num(pick(l, 'amount')) ?? 0 })
-        return
-      }
-      const lineVoid = truthy(pick(l, 'is_void', 'void', 'is_cancel'))
-      const itemCode = str(pick(l, 'item_code', 'menu_code', 'product_code', 'item_id')) ?? `line-${idx}`
-      const itemName = str(pick(l, 'item_name', 'name', 'menu_name', 'description'))
-      const category = str(pick(l, 'department_code', 'category', 'department'))
-      const qty = num(pick(l, 'qty', 'quantity')) ?? 0
-      const amount = num(pick(l, 'revenue', 'amount', 'total')) ?? 0
-      const lineDisc = num(pick(l, 'discount')) ?? 0
-      const lineNo = num(pick(l, 'line_no', 'seq', 'id')) ?? idx + 1
-      const voidReason = str(pick(l, 'void_reason', 'cancel_reason', 'reason'))
+      if (str(l.payment_code)) { payments.push({ code: str(l.payment_code)!, amount: num(l.amount) ?? 0 }); continue }
+      if (str(l.discount_code)) { discounts.push({ code: str(l.discount_code)!, amount: num(l.amount) ?? 0 }); continue }
+      lineNo++
+      const itemCode = str(l.item_code) ?? `NOCODE:${str(l.description) ?? lineNo}`
+      const qty = num(l.quantity) ?? 0
+      const unitPrice = num(l.unit_price) ?? 0
+      const amount = num(l.amount) ?? qty * unitPrice
       lines.push({
         pos: 'quinos', store_code: store, bill_id: billId, line_no: lineNo,
-        item_code: itemCode, item_name: itemName, category, qty,
-        unit_price: num(pick(l, 'price', 'unit_price')), discount: lineDisc, amount,
-        is_void: lineVoid, void_reason: voidReason, remark: str(pick(l, 'remark', 'note', 'notes')), raw: l,
+        item_code: itemCode, item_name: str(l.description), category: null, // category needs the Quinos item master
+        qty, unit_price: unitPrice, discount: 0, amount,
+        is_void: isVoid, void_reason: isVoid ? str(t.void_reason) : null, remark: str(l.remark), raw: l,
       })
-      if (lineVoid) {
-        voids.push({
-          pos: 'quinos', store_code: store, business_date: date,
-          voided_at: toTimestamptz(pick(l, 'void_time', 'modified', 'updated_at')),
-          cashier_code: str(pick(l, 'void_by', 'staff_code', 'cashier')) ?? str(pick(t, 'staff_code', 'cashier_code')),
-          approver_code: str(pick(l, 'approved_by', 'approver')),
-          bill_id: billId, item_code: itemCode, item_name: itemName, qty, amount, reason: voidReason,
-          stage: null, // Quinos stage mapping TBD once void fields are seen in real data
-          source_key: createHash('sha1').update(`${billId}|${lineNo}|${itemCode}`).digest('hex'),
-          raw: l,
-        })
-      } else if (!isVoid) {
+      if (!isVoid) {
         const m = menu.get(itemCode) ?? {
           pos: 'quinos', store_code: store, business_date: date, item_code: itemCode,
-          item_name: itemName, category, qty: 0, gross: 0, discount: 0, net: 0,
+          item_name: str(l.description), category: null, qty: 0, gross: 0, discount: 0, net: 0,
         }
         m.qty = (m.qty as number) + qty
         m.gross = (m.gross as number) + amount
-        m.discount = (m.discount as number) + lineDisc
-        m.net = (m.net as number) + amount - lineDisc
+        m.net = (m.net as number) + amount // bill-level discounts are not allocated to items
         menu.set(itemCode, m)
       }
-    })
+    }
+
+    if (isVoid) {
+      // Whole-bill void. Line-level cancels need the Quinos void/cancel report (TODO: find endpoint).
+      voids.push({
+        pos: 'quinos', store_code: store, business_date: date,
+        voided_at: toTimestamptz(t.close_time ?? t.submit_time),
+        cashier_code: str(t.cashier_code), approver_code: null,
+        bill_id: billId, item_code: null, item_name: null, qty: null, amount: net,
+        reason: str(t.void_reason), stage: payments.length ? 'after_payment' : null,
+        source_key: createHash('sha1').update(`bill|${billId}`).digest('hex'), raw: t,
+      })
+    }
 
     bills.push({
-      pos: 'quinos', store_code: store, bill_id: billId, business_date: date,
-      open_at: toTimestamptz(pick(t, 'open_time', 'created', 'start_time')),
-      close_at: toTimestamptz(pick(t, 'close_time', 'closed', 'end_time', 'modified')),
-      sales_type: str(pick(t, 'sales_type', 'order_type', 'type')),
-      table_name: str(pick(t, 'table_name', 'table')),
-      pax: num(pick(t, 'pax', 'guest', 'covers')),
-      cashier_code: str(pick(t, 'staff_code', 'cashier_code', 'cashier', 'staff_id')),
-      gross, discount, service_charge: service, tax, rounding, net,
-      payment_summary: payments,
-      is_void: isVoid,
-      void_reason: str(pick(t, 'void_reason', 'cancel_reason')),
-      customer_code: str(pick(t, 'customer_code', 'member_code')),
-      customer_name: str(pick(t, 'customer_name', 'member_name')),
-      shift: str(pick(t, 'shift', 'shift_code')),
-      raw: t,
+      pos: 'quinos', store_code: store, bill_id: billId, business_date: str(t.date) ?? date,
+      open_at: toTimestamptz(t.open_time), close_at: toTimestamptz(t.close_time),
+      sales_type: str(t.sales_type), table_name: str(t.table_name), pax: num(t.pax),
+      cashier_code: str(t.cashier_code),
+      gross, discount, service_charge: num(t.service_charge) ?? 0,
+      tax: (num(t.tax1) ?? 0) + (num(t.tax2) ?? 0), rounding: num(t.rounding) ?? 0, net,
+      payment_summary: { payments, discounts },
+      is_void: isVoid, void_reason: str(t.void_reason),
+      customer_code: str(t.customer_code), customer_name: str(t.customer_name),
+      shift: str(t.shift), raw: t,
     })
   }
 
-  // Report's own total, for reconciliation (same summary endpoint the finance page uses).
   const sumT = (Array.isArray(summary) ? ((summary[0] as Row)?.Transaction as Row) : undefined) ?? {}
-  const sourceNet = num(pick(sumT, 'net_sales', 'netsales', 'net'))
-    ?? (num(pick(sumT, 'subtotal', 'gross')) !== null ? (num(pick(sumT, 'subtotal', 'gross')) as number) - (num(pick(sumT, 'discount')) ?? 0) : null)
+  const sourceNet = num(sumT.subtotal) !== null ? (num(sumT.subtotal) as number) - (num(sumT.discount) ?? 0) : null
 
   return {
     bills, lines, voids, menu: [...menu.values()], parsedNet, sourceNet,
