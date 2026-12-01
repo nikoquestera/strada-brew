@@ -67,8 +67,14 @@ export function parseFilters(sp: SP, defaults: { period?: Period } = {}): CeoFil
   const entity: Entity = entityRaw === 'KTN' || entityRaw === 'PRI' ? entityRaw : 'all'
   const stores = (one(sp.stores) ?? '').split(',').map(s => s.trim()).filter(Boolean)
   const periodRaw = one(sp.period) as Period | undefined
-  const period: Period = periodRaw && periodRaw in PERIOD_LABEL ? periodRaw : defaults.period ?? 'mtd'
-  const [from, to] = periodRange(period, today, one(sp.from), one(sp.to))
+  let period: Period = periodRaw && periodRaw in PERIOD_LABEL ? periodRaw : defaults.period ?? 'mtd'
+  let [from, to] = periodRange(period, today, one(sp.from), one(sp.to))
+  // On the 1st–2nd of a month "Bulan ini" holds at most a day of (partly synced) data: open on last month instead.
+  if (!periodRaw && period === 'mtd' && Number(today.slice(8, 10)) <= 2) {
+    period = 'custom'
+    to = addDays(`${today.slice(0, 7)}-01`, -1)
+    from = `${to.slice(0, 7)}-01`
+  }
   const cmpRaw = one(sp.cmp) as Compare | undefined
   const cmp: Compare = cmpRaw && cmpRaw in COMPARE_LABEL ? cmpRaw : 'sss'
   const days = daysBetween(from, to)
