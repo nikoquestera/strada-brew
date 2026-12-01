@@ -1,13 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
-import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import CeoShell from '@/components/ceo/CeoShell'
 
 export const metadata: Metadata = { title: 'BREW · Command Center' }
-
-const SERVICE_KEY = process.env.SERVICE_SUPABASE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
-const ALLOWED = new Set(['ceo', 'admin'])
 
 export default async function CeoLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -15,16 +11,12 @@ export default async function CeoLayout({ children }: { children: React.ReactNod
   if (error || !data.user?.email) redirect('/login')
   const email = data.user.email
 
-  // Role check via service client (same pattern as the other modules). Fail closed: no role → no CEO data.
-  let role = ''
-  try {
-    const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, SERVICE_KEY!)
-    const { data: u } = await admin.from('brew_users').select('role').ilike('email', email).maybeSingle()
-    role = String(u?.role ?? '').toLowerCase()
-  } catch (err) {
-    console.error('[ceo/layout] role check failed:', err)
-  }
-  if (!ALLOWED.has(role)) redirect('/dashboard/hrd')
+  // Gate with the same DB function the RLS policies use (brew_users role ceo/admin). Runs as the signed-in user,
+  // so no service key is needed (preview deployments have none). Fail closed.
+  const { data: allowed, error: gateErr } = await supabase.rpc('is_ceo_viewer')
+  if (gateErr) console.error('[ceo/layout] role check failed:', gateErr.message)
+  if (allowed !== true) redirect('/dashboard/hrd')
 
-  return <CeoShell userEmail={email} role={role}>{children}</CeoShell>
+  const { data: me } = await supabase.rpc('ceo_my_role')
+  return <CeoShell userEmail={email} role={String(me ?? 'ceo')}>{children}</CeoShell>
 }
