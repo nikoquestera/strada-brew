@@ -35,5 +35,5 @@
   are open ≥ 2 h — normal dine-in), B2 ≥ 10 pts above outlet mean.
 - Jobs: `sync/anomalies.ts` (7-day chunks), `sync/rebuild-daily.ts`, `sync/daily-brief.ts` (preview by default; `--send`
   needs RESEND_API_KEY + CEO_BRIEF_TO). Quinos/Solis syncs now rebuild the daily tables for the range they pulled.
-- Open: D1 fires on `DISC 30% STAFF` (83× in Oct at BSD) — needs the discount cap + allowed-code list (spec §10 Q4/Q7).
+- D1 policy (Niko, 2026-12-01): cap 20%; codes matching `%STAFF%` exempt (`exempt_code_patterns`). Oct 2026 D1: 83 → 0 (all were staff discounts). `DISC OWNER` (~30%) is NOT exempt and will fire.
   S1 is closed-days only; intraday pace check comes with the Hari Ini page.

@@ -81,7 +81,12 @@ BEGIN
     FROM ceo_bill_facts f
     WHERE f.business_date BETWEEN p_from AND p_to AND NOT f.is_void AND f.gross > 0
       AND (
-        100 * f.discount / f.gross > COALESCE((p ->> 'cap_pct')::numeric, 20)
+        (100 * f.discount / f.gross > COALESCE((p ->> 'cap_pct')::numeric, 20)
+         -- exempt: every discount code on the bill matches an exempt pattern (e.g. %STAFF%)
+         AND NOT (cardinality(f.discount_codes) > 0 AND NOT EXISTS (
+           SELECT 1 FROM unnest(f.discount_codes) dc
+           WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(p -> 'exempt_code_patterns', '[]')) pat
+                             WHERE dc ILIKE pat))))
         OR (jsonb_array_length(COALESCE(p -> 'allowed_codes', '[]')) > 0
             AND EXISTS (SELECT 1 FROM unnest(f.discount_codes) dc
                         WHERE NOT (COALESCE(p -> 'allowed_codes', '[]') ? dc)))
@@ -280,3 +285,6 @@ REVOKE ALL ON FUNCTION public.ceo_detect_anomalies(date, date) FROM PUBLIC, anon
 -- Noise floors added after the first real run (Oct 2026: 21% of BSD bills are open ≥ 2 h — normal dine-in; B1 floor = 6 h ≈ top 1%; B2 flagged 1.5% vs 0%).
 UPDATE anomaly_rules SET params = params || '{"min_minutes":360,"grace_min":30}'::jsonb, updated_at = now() WHERE rule_code = 'B1' AND NOT params ? 'min_minutes';
 UPDATE anomaly_rules SET params = params || '{"min_gap_pts":10}'::jsonb, updated_at = now() WHERE rule_code = 'B2' AND NOT params ? 'min_gap_pts';
+
+-- D1 policy (Niko, 2026-12-01): cap 20%; staff discounts are allowed above the cap.
+UPDATE anomaly_rules SET params = params || '{"cap_pct":20,"exempt_code_patterns":["%STAFF%"]}'::jsonb, updated_at = now(), updated_by = 'niko' WHERE rule_code = 'D1';

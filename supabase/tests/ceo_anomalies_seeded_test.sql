@@ -51,6 +51,8 @@ BEGIN
   INSERT INTO pos_bills (pos, store_code, bill_id, business_date, open_at, close_at, cashier_code, gross, discount, net, payment_summary, is_void) VALUES
     ('quinos','TESTX','D-DISC', d, (d + time '08:01') AT TIME ZONE 'Asia/Jakarta', (d + time '08:05') AT TIME ZONE 'Asia/Jakarta', 'A', 100000, 60000, 40000,
        '{"payments":[{"code":"CASH","amount":40000}],"discounts":[{"code":"DISC 60%","amount":60000}]}', false),            -- D1
+    ('quinos','TESTX','D-STAFF', d, (d + time '08:11') AT TIME ZONE 'Asia/Jakarta', (d + time '08:15') AT TIME ZONE 'Asia/Jakarta', 'A', 100000, 30000, 70000,
+       '{"payments":[{"code":"CASH","amount":70000}],"discounts":[{"code":"DISC 30% STAFF","amount":30000}]}', false),       -- exempt: must NOT fire D1
     ('quinos','TESTX','D-NEG', d, (d + time '14:31') AT TIME ZONE 'Asia/Jakarta', (d + time '14:35') AT TIME ZONE 'Asia/Jakarta', 'B', -50000, 0, -50000, pay_qris, false), -- R1
     ('quinos','TESTX','D-LONG', d, (d + time '04:10') AT TIME ZONE 'Asia/Jakarta', (d + time '10:50') AT TIME ZONE 'Asia/Jakarta', 'A', 100000, 0, 100000, pay_cash, false), -- B1 open 400 min (floor 360)
     ('quinos','TESTX','D-LATE', d, (d + time '23:20') AT TIME ZONE 'Asia/Jakarta', (d + time '23:30') AT TIME ZONE 'Asia/Jakarta', 'B', 100000, 0, 100000, pay_qris, false); -- B1 after close
