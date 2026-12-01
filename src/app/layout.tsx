@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Strada Coffee — Karir & Lowongan Kerja',
-  description: 'Bergabunglah bersama tim Strada Coffee Indonesia. Lihat posisi terbuka dan daftarkan dirimu sekarang.',
+  // Internal portal by default; the public careers / candidate pages set their own title (see their layout.tsx).
+  title: 'BREW — Strada Internal System',
+  description: 'Portal internal Strada Coffee Indonesia.',
+  robots: { index: false, follow: false },
 }
 
 export const viewport: Viewport = {
