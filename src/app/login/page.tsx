@@ -53,6 +53,7 @@ export default function LoginPage() {
         const { role } = await res.json()
         const destination =
           role === 'FINANCE'      ? '/dashboard/finance' :
+          role === 'CEO'          ? '/dashboard/ceo' :
           role === 'OPS_MANAGER'  ? '/dashboard/ops' :
           role === 'PURCHASING'   ? '/dashboard/purchasing' :
           '/dashboard/hrd'

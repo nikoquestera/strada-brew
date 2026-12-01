@@ -37,3 +37,16 @@
   needs RESEND_API_KEY + CEO_BRIEF_TO). Quinos/Solis syncs now rebuild the daily tables for the range they pulled.
 - D1 policy (Niko, 2026-12-01): cap 20%; codes matching `%STAFF%` exempt (`exempt_code_patterns`). Oct 2026 D1: 83 → 0 (all were staff discounts). `DISC OWNER` (~30%) is NOT exempt and will fire.
   S1 is closed-days only; intraday pace check comes with the Hari Ini page.
+
+## Step 5 · Pages (built, not yet viewed with a CEO login)
+- `/dashboard/ceo` Hari Ini (review queue with Acknowledge / Resolve / Jadikan tugas, freshness strip, per-store tiles
+  with bullet bar vs target or 4-week same-weekday average, pace vs same hour), `/performa` (sortable ranking, group trend
+  vs comparison, store × hour heatmap), `/kasir` (cashier table with in-store 2σ outliers, void timeline, discount log),
+  `/tugas` (kanban + quick add), `/bill/[pos]/[store]/[bill]` (receipt drill-down).
+- Own shell `src/components/ceo/CeoShell.tsx` (DashboardShell untouched). Global filter bar state lives in the URL.
+- Access: layout allows brew_users role `ceo` or `admin`; data is also RLS-protected (`is_ceo_viewer()`).
+  Login: one added line routes role CEO → /dashboard/ceo; other roles unchanged.
+- Migration 09: `ceo_hourly()`, `ceo_pace()` (security invoker). Dependency: recharts.
+- `next build` passes. Signed-out visit to /dashboard/ceo/* redirects to /login.
+- Not yet: no ceo/admin user exists, so pages haven't been viewed with data; "Tugas saya" on other modules' home
+  not added (would touch other modules).
